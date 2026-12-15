@@ -1,0 +1,609 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QUAKE SAFE AI | Earthquake Intelligence</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #0b1120;
+    color: #e5e7eb;
+    padding: 25px;
+}
+
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 35px;
+}
+
+header h1 {
+    color: #f87171;
+    font-size: 28px;
+}
+
+header p {
+    color: #94a3b8;
+    margin-top: 8px;
+}
+
+.status {
+    background: #12352b;
+    color: #4ade80;
+    padding: 10px 15px;
+    border-radius: 20px;
+    font-size: 14px;
+}
+
+.hero {
+    background: linear-gradient(135deg, #172554, #1e293b);
+    padding: 30px;
+    border-radius: 18px;
+    margin-bottom: 25px;
+    border: 1px solid #334155;
+}
+
+.hero h2 {
+    font-size: 30px;
+    margin-bottom: 12px;
+}
+
+.hero p {
+    color: #cbd5e1;
+    line-height: 1.6;
+}
+
+button {
+    background: #ef4444;
+    color: white;
+    border: none;
+    padding: 13px 20px;
+    border-radius: 9px;
+    cursor: pointer;
+    margin-top: 20px;
+    font-weight: bold;
+}
+
+button:hover {
+    background: #dc2626;
+}
+
+.section-title {
+    margin: 30px 0 20px;
+    font-size: 22px;
+}
+
+#earthquakeData {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 20px;
+}
+
+.card {
+    background: #172033;
+    padding: 22px;
+    border-radius: 15px;
+    border: 1px solid #334155;
+}
+
+.card h3 {
+    margin-bottom: 15px;
+    color: #f8fafc;
+}
+
+.card p {
+    margin: 10px 0;
+    color: #cbd5e1;
+    line-height: 1.5;
+}
+
+.risk {
+    display: inline-block;
+    padding: 7px 12px;
+    border-radius: 20px;
+    font-weight: bold;
+    margin-top: 10px;
+}
+
+.Low {
+    background: #14532d;
+    color: #86efac;
+}
+
+.Moderate {
+    background: #713f12;
+    color: #fde047;
+}
+
+.High {
+    background: #7c2d12;
+    color: #fdba74;
+}
+
+.Severe {
+    background: #7f1d1d;
+    color: #fca5a5;
+}
+
+footer {
+    text-align: center;
+    margin-top: 40px;
+    color: #64748b;
+    font-size: 13px;
+}
+</style>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+</head>
+
+<body>
+
+<header>
+    <div>
+        <h1>🌍 QUAKE SAFE AI</h1>
+        <p>Earthquake Monitoring & Risk Analysis</p>
+    </div>
+
+    <div class="status">● USGS Connected</div>
+</header>
+
+<section class="hero">
+    <h2>Earthquake Intelligence Dashboard</h2>
+    <p>
+        Monitor recent earthquake events, analyze their magnitude
+        and depth, and view risk classifications with safety
+        recommendations.
+    </p>
+
+    <button onclick="getEarthquakes()">
+        🔄 Fetch Latest Earthquakes
+    </button>
+</section>
+
+<h2 class="section-title">Recent Earthquake Events</h2>
+<div class="stats-container">
+
+    <div class="card">
+        <h3>Total Earthquakes</h3>
+        <h2 id="totalEvents">0</h2>
+    </div>
+
+    <div class="card">
+        <h3>Highest Magnitude</h3>
+        <h2 id="highestMagnitude">0</h2>
+    </div>
+
+    <div class="card">
+        <h3>Severe Events</h3>
+        <h2 id="severeEvents">0</h2>
+    </div>
+
+</div>
+<h2 class="section-title">📊 Earthquake Risk Distribution</h2>
+
+<div class="card" style="max-width: 600px; margin-bottom: 25px;">
+    <canvas id="riskChart"></canvas>
+</div>
+<h2 class="section-title">📍 Search Earthquakes Near a Location</h2>
+
+<div class="card" style="margin-bottom: 25px;">
+
+    <label>Latitude</label>
+    <input id="latitude" type="number" step="any"
+           placeholder="Example: 12.9716">
+
+    <br><br>
+
+    <label>Longitude</label>
+    <input id="longitude" type="number" step="any"
+           placeholder="Example: 77.5946">
+
+    <br><br>
+
+    <label>Radius (km)</label>
+    <input id="radius" type="number" value="100">
+
+    <br><br>
+
+    <button onclick="searchLocation()">
+        Search Location
+    </button>
+
+    <div id="locationResults"></div>
+
+</div>
+<h2 class="section-title">🌍 Live Earthquake Map</h2>
+
+<div id="map" style="height: 400px; width: 100%; border-radius: 15px; margin-bottom: 25px;">
+</div>
+
+<div id="earthquakeData">
+    <p>Click the button to load earthquake data.</p>
+</div>
+
+<h2 class="section-title">🤖 QUAKE SAFE AI — Game Performance Coach</h2>
+
+<div class="card" style="margin-bottom: 25px;">
+
+    <h3>Personalized Safety Feedback</h3>
+
+    <p>
+        View AI-generated feedback based on your earthquake
+        simulation performance.
+    </p>
+
+    <button onclick="getGameFeedback()">
+        Get AI Game Feedback
+    </button>
+
+    <div id="gameFeedback" style="margin-top: 20px;">
+        <p>Waiting for game performance data...</p>
+    </div>
+
+</div>
+
+<footer>
+    QUAKE SAFE AI | Data Source: USGS Earthquake API
+    <br>
+    Prototype only — not an official emergency alert system.
+</footer>
+
+<script>
+async function getEarthquakes() {
+
+    const container = document.getElementById("earthquakeData");
+
+    container.innerHTML = "<p>Loading earthquake data...</p>";
+
+    try {
+
+        const response = await fetch(
+            "http://127.0.0.1:8000/analyzed-earthquakes"
+        );
+
+        if (!response.ok) {
+            throw new Error("Backend request failed");
+        }
+
+        const data = await response.json();
+        // Update dashboard statistics
+
+const earthquakes = data.analyzed_earthquakes;
+
+document.getElementById("totalEvents").textContent =
+    earthquakes.length;
+
+const magnitudes = earthquakes
+    .map(eq => eq.magnitude)
+    .filter(m => m !== null && m !== undefined);
+
+document.getElementById("highestMagnitude").textContent =
+    magnitudes.length > 0
+        ? Math.max(...magnitudes).toFixed(1)
+        : "N/A";
+
+const severeCount = earthquakes.filter(
+    eq => eq.risk_analysis?.risk_level === "Severe"
+).length;
+
+document.getElementById("severeEvents").textContent =
+    severeCount;
+    // Calculate earthquake risk distribution
+
+const riskCounts = {
+    Low: 0,
+    Moderate: 0,
+    High: 0,
+    Severe: 0
+};
+
+earthquakes.forEach(eq => {
+    const risk = eq.risk_analysis?.risk_level;
+
+    if (risk in riskCounts) {
+        riskCounts[risk]++;
+    }
+});
+
+// Create or update chart
+
+if (riskChart) {
+    riskChart.destroy();
+}
+
+const chartCanvas = document.getElementById("riskChart");
+
+riskChart = new Chart(chartCanvas, {
+    type: "doughnut",
+
+    data: {
+        labels: ["Low", "Moderate", "High", "Severe"],
+
+        datasets: [{
+            data: [
+                riskCounts.Low,
+                riskCounts.Moderate,
+                riskCounts.High,
+                riskCounts.Severe
+            ],
+            backgroundColor: [
+                "#22c55e",
+                "#eab308",
+                "#f97316",
+                "#ef4444"
+            ]
+        }]
+    },
+
+    options: {
+        responsive: true,
+        plugins: {
+            legend: {
+                labels: {
+                    color: "#ffffff"
+                }
+            }
+        }
+    }
+});
+
+        container.innerHTML = "";
+
+        data.analyzed_earthquakes.forEach(eq => {
+            if (data.analyzed_earthquakes.length > 0) {
+    const locations = data.analyzed_earthquakes
+        .filter(eq => eq.latitude != null && eq.longitude != null)
+        .map(eq => [eq.latitude, eq.longitude]);
+
+    if (locations.length > 0) {
+        map.fitBounds(locations, {
+            padding: [30, 30],
+            maxZoom: 7
+        });
+    }
+}
+            L.circleMarker(
+    [eq.latitude, eq.longitude],
+    {
+        radius: 8,
+        color: "red",
+        fillColor: "#ef4444",
+        fillOpacity: 0.8
+    }
+)
+.addTo(map)
+.bindPopup(`
+    <b>${eq.location}</b><br>
+    Magnitude: ${eq.magnitude}<br>
+    Depth: ${eq.depth_km} km<br>
+    Risk: ${eq.risk_analysis.risk_level}
+`);
+
+            const risk = eq.risk_analysis.risk_level;
+
+            const card = document.createElement("div");
+            card.className = "card";
+
+            card.innerHTML = `
+                <h3>📍 ${eq.location}</h3>
+
+                <p><strong>Magnitude:</strong> ${eq.magnitude}</p>
+
+                <p><strong>Depth:</strong> ${eq.depth_km} km</p>
+
+                <span class="risk ${risk}">
+                    ${risk} Risk
+                </span>
+
+                <p><strong>Recommendation:</strong><br>
+                ${eq.risk_analysis.recommendation}</p>
+            `;
+
+            container.appendChild(card);
+        });
+
+    } catch (error) {
+
+        container.innerHTML =
+            "<p>Unable to load earthquake data. Please check your backend.</p>";
+
+        console.error(error);
+    }
+}
+
+async function searchLocation() {
+
+    const latitude = document.getElementById("latitude").value;
+    const longitude = document.getElementById("longitude").value;
+    const radius = document.getElementById("radius").value;
+
+    const results = document.getElementById("locationResults");
+
+    if (latitude === "" || longitude === "") {
+        results.textContent = "Please enter latitude and longitude.";
+        return;
+    }
+
+    results.textContent = "Searching earthquakes...";
+
+    try {
+
+        const url =
+            `http://127.0.0.1:8000/earthquakes-near-location?latitude=${encodeURIComponent(latitude)}&longitude=${encodeURIComponent(longitude)}&radius_km=${encodeURIComponent(radius)}`;
+
+        const response = await fetch(url);
+
+        if (!response.ok) {
+            throw new Error("Backend request failed");
+        }
+
+        const data = await response.json();
+
+        results.innerHTML = `
+            <h3>Search Results</h3>
+            <p>Total earthquakes: ${data.count}</p>
+        `;
+
+        data.earthquakes.forEach(eq => {
+
+            const card = document.createElement("div");
+            card.className = "card";
+
+            const heading = document.createElement("h3");
+            heading.textContent = eq.location || "Unknown location";
+
+            const details = document.createElement("p");
+            details.textContent =
+                `Magnitude: ${eq.magnitude} | Depth: ${eq.depth_km} km`;
+
+            const risk = document.createElement("p");
+            risk.textContent =
+                `Risk: ${eq.risk_analysis?.risk_level || "Unavailable"}`;
+
+            card.append(heading, details, risk);
+            results.appendChild(card);
+        });
+
+    } catch (error) {
+
+        results.textContent =
+            "Unable to search. Please check your backend.";
+
+        console.error(error);
+    }
+}
+
+async function searchLocation() {
+
+    const latitude = document.getElementById("latitude").value;
+    const longitude = document.getElementById("longitude").value;
+    const radius = document.getElementById("radius").value;
+
+    const results = document.getElementById("locationResults");
+
+    if (latitude === "" || longitude === "") {
+        results.textContent = "Please enter latitude and longitude.";
+        return;
+    }
+
+    results.textContent = "Searching earthquakes...";
+
+    try {
+
+        const url =
+            `http://127.0.0.1:8000/earthquakes-near-location?latitude=${encodeURIComponent(latitude)}&longitude=${encodeURIComponent(longitude)}&radius_km=${encodeURIComponent(radius)}`;
+
+        const response = await fetch(url);
+
+        if (!response.ok) {
+            throw new Error("Backend request failed");
+        }
+
+        const data = await response.json();
+
+        results.innerHTML = `
+            <h3>Search Results</h3>
+            <p>Total earthquakes: ${data.count}</p>
+        `;
+
+        data.earthquakes.forEach(eq => {
+
+            const card = document.createElement("div");
+            card.className = "card";
+
+            const heading = document.createElement("h3");
+            heading.textContent = eq.location || "Unknown location";
+
+            const details = document.createElement("p");
+            details.textContent =
+                `Magnitude: ${eq.magnitude} | Depth: ${eq.depth_km} km`;
+
+            const risk = document.createElement("p");
+            risk.textContent =
+                `Risk: ${eq.risk_analysis?.risk_level || "Unavailable"}`;
+
+            card.append(heading, details, risk);
+            results.appendChild(card);
+        });
+
+    } catch (error) {
+
+        results.textContent =
+            "Unable to search. Please check your backend.";
+
+        console.error(error);
+    }
+}
+
+async function getGameFeedback() {
+
+    const feedbackBox = document.getElementById("gameFeedback");
+
+    feedbackBox.textContent = "Fetching AI feedback...";
+
+    try {
+
+        const response = await fetch(
+            "http://127.0.0.1:8000/feedback/latest"
+        );
+
+        if (!response.ok) {
+            throw new Error("Backend request failed");
+        }
+
+        const data = await response.json();
+
+        if (data.status !== "success") {
+            feedbackBox.textContent =
+                "No game performance data available yet.";
+            return;
+        }
+
+        feedbackBox.innerHTML = "";
+
+        const session = document.createElement("p");
+        session.textContent = "Session: " + data.session_id;
+
+        const heading = document.createElement("h3");
+        heading.textContent = "AI Feedback";
+
+        const message = document.createElement("p");
+        message.textContent = data.feedback;
+
+        feedbackBox.append(session, heading, message);
+
+    } catch (error) {
+
+        feedbackBox.textContent =
+            "Unable to connect to the AI backend. Check whether FastAPI is running.";
+
+        console.error(error);
+    }
+}
+
+
+</script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+    const map = L.map('map').setView([20, 78], 4);
+
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; OpenStreetMap contributors'
+    }).addTo(map);
+</script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+let riskChart;
+</script>
+</body>
+</html>
